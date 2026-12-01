@@ -1,7 +1,15 @@
+name: Release
+
 on:
   push:
     tags:
-      - "*"
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
 
 env:
   XTL_CI: "1"
@@ -22,53 +30,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
-      - name: Build
+      - name: Determine version
+        id: version
         run: |
-          docker compose run --build \
-            -e XTOOL_VERSION=${{ github.ref_name }} \
+          RAW_TAG="${{ inputs.tag || github.ref_name }}"
+          echo "tag=${RAW_TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${RAW_TAG#v}" >> "$GITHUB_OUTPUT"
+      - name: Build WSL & Linux release packages
+        run: |
+          docker build --target dev -t devxtool-dev .
+          docker run --rm --init --security-opt seccomp=unconfined --cap-add SYS_PTRACE \
+            -e XTOOL_VERSION="${{ steps.version.outputs.version }}" \
             -e XTL_CI=1 \
-            --rm xtool Linux/build.sh
+            -v "$PWD:/xtool" \
+            devxtool-dev bash -c "/xtool/Linux/build.sh"
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: xtool-${{ matrix.host.arch }}
+          name: devxtool-${{ matrix.host.arch }}
           path: |
-            Linux/packages/xtool-${{ matrix.host.arch }}.AppImage
-            Linux/packages/xtool-${{ matrix.host.arch }}.AppImage.zsync
-  build-mac:
-    runs-on: xcode-27
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-      - uses: ./.github/actions/configure-xcode
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          working-directory: macOS
-          bundler-cache: true
-      - name: Build
-        env:
-          APP_STORE_CONNECT_API_KEY_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY_ID }}
-          APP_STORE_CONNECT_API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
-          APP_STORE_CONNECT_API_KEY_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY_KEY }}
-          IDENTITY_P12: ${{ secrets.IDENTITY_P12 }}
-          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
-          XTOOL_VERSION: ${{ github.ref_name }}
-        run: |
-          brew install -y xcodegen
-          cd macOS
-          bundle exec fastlane package
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: xtool-mac
-          path: |
-            macOS/Build/Output/xtool.app.zip
-            macOS/Build/Output/xtool.app.dSYM.zip
+            Linux/packages/devxtool-wsl-${{ matrix.host.arch }}.tar.gz
+            Linux/packages/devxtool-${{ matrix.host.arch }}.AppImage
+            Linux/packages/devxtool-${{ matrix.host.arch }}.AppImage.zsync
+            Linux/packages/install-wsl.sh
+
   release:
-    needs: [build-linux, build-mac]
+    needs: [build-linux]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -76,39 +63,39 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v6
-      - name: Download artifact
+      - name: Download artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: xtool-*
+          pattern: devxtool-*
           path: output
+      - name: Collect release files
+        run: |
+          mkdir -p dist
+          cp -f output/devxtool-*/devxtool-wsl-*.tar.gz dist/
+          cp -f output/devxtool-*/devxtool-*.AppImage dist/
+          cp -f output/devxtool-*/devxtool-*.AppImage.zsync dist/ || true
+          cp -f Linux/install-wsl.sh dist/install-wsl.sh
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          ls -lh dist/
       - name: Create and publish release
         run: |
-          TAG="${{ github.ref_name }}"
-          FLAGS=(--draft)
-          # e.g. 2.0.0-beta.1
+          TAG="${{ inputs.tag || github.ref_name }}"
+          FLAGS=(--latest)
           if [[ "$TAG" == *-* ]]; then
-            FLAGS+=(--prerelease --latest=false)
+            FLAGS=(--prerelease --latest=false)
           fi
-          gh release create "$TAG" "${FLAGS[@]}" --title "v$TAG"
-          gh release upload "$TAG" output/**/*.{AppImage,AppImage.zsync,app.zip,app.dSYM.zip}
-  docker:
-    uses: docker/github-builder/.github/workflows/build.yml@v1
-    permissions:
-      contents: read # to fetch the repository content
-      id-token: write # for signing attestations and cache entries with GitHub OIDC
-      packages: write # to push built images to GitHub Container Registry
-    with:
-      build-args: |
-        XTL_CI=1
-      output: image
-      push: true
-      platforms: linux/amd64,linux/arm64
-      meta-images: |
-        ghcr.io/xtool-org/xtool
-      meta-tags: |
-        type=semver,pattern={{version}}
-    secrets:
-      registry-auths: |
-        - registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          gh release create "$TAG" "${FLAGS[@]}" \
+            --target main \
+            --title "devxtool ${TAG} (WSL & Linux Release)" \
+            --notes "Self-contained **devxtool** release for Windows (WSL) and Linux (fork of xtool).
+
+          ### Quick Install on WSL / Linux (No FUSE Required)
+          \`\`\`bash
+          curl -fsSL https://github.com/crepuscoloh/devxtool/releases/latest/download/install-wsl.sh | bash
+          \`\`\`
+
+          Then launch the graphical interface:
+          \`\`\`bash
+          devxtool ui
+          \`\`\`" \
+            dist/*
