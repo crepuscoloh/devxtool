@@ -21,8 +21,11 @@ struct DevicesCommand: AsyncParsableCommand {
         help: "If no devices are found at first, wait until at least one is connected."
     ) var wait = true
 
+    @Flag(help: "Output connected devices as JSON")
+    var json = false
+
     func run() async throws {
-        var shouldPrint = true
+        var shouldPrint = !json
         var foundDevices: [ClientDevice] = []
         for await devices in try await ClientDevice.search(mode: search) {
             if !devices.isEmpty {
@@ -34,6 +37,21 @@ struct DevicesCommand: AsyncParsableCommand {
                 shouldPrint = false
                 d.out.print("Waiting for devices to be connected...")
             }
+        }
+
+        if json {
+            let summaries = foundDevices.map {
+                ConnectedDeviceSummary(
+                    udid: $0.udid,
+                    name: $0.deviceName,
+                    connectionType: String(describing: $0.connectionType)
+                )
+            }
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            let data = try encoder.encode(summaries)
+            d.out.print(String(decoding: data, as: UTF8.self))
+            return
         }
 
         d.out.print(foundDevices.map { "\($0.deviceName) [\($0.connectionType)]: \($0.udid)" }.joined(separator: "\n"))

@@ -48,6 +48,10 @@ let package = Package(
             name: "xtool",
             targets: ["xtool"]
         ),
+        .executable(
+            name: "devxtool",
+            targets: ["devxtool"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/xtool-org/xtool-core", .upToNextMinor(from: "1.5.1")),
@@ -187,6 +191,7 @@ let package = Package(
         .target(
             name: "XToolSupport",
             dependencies: [
+                "DeveloperAPI",
                 "SwiftyMobileDevice",
                 "XKit",
                 "XCLIUtils",
@@ -195,6 +200,14 @@ let package = Package(
                 .product(name: "SystemPackage", package: "swift-system"),
                 .product(name: "Dependencies", package: "swift-dependencies"),
                 .product(name: "libunxip", package: "unxip"),
+                .product(
+                    name: "Subprocess",
+                    package: "swift-subprocess",
+                    condition: .when(platforms: [.linux, .macOS])
+                ),
+            ],
+            resources: [
+                .copy("WebUI/Resources"),
             ],
             cSettings: cSettings,
             swiftSettings: swiftSettings,
@@ -219,6 +232,16 @@ let package = Package(
         ),
         .executableTarget(
             name: "xtool",
+            dependencies: [
+                "SwiftyMobileDevice",
+                "XKit",
+                "XToolSupport",
+            ],
+            cSettings: cSettings,
+            swiftSettings: swiftSettings,
+        ),
+        .executableTarget(
+            name: "devxtool",
             dependencies: [
                 "SwiftyMobileDevice",
                 "XKit",

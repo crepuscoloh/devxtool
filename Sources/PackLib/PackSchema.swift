@@ -32,6 +32,30 @@ public struct PackSchemaBase: Codable, Sendable {
         public var resources: [String]?
         public var entitlementsPath: String?
     }
+
+    public init(
+        version: Version = .v1,
+        orgID: String? = nil,
+        bundleID: String? = nil,
+        product: String? = nil,
+        infoPath: String? = nil,
+        entitlementsPath: String? = nil,
+        iconPath: String? = nil,
+        resources: [String]? = nil,
+        extensions: [Extension]? = nil,
+        skipLSP: Bool? = nil
+    ) {
+        self.version = version
+        self.orgID = orgID
+        self.bundleID = bundleID
+        self.product = product
+        self.infoPath = infoPath
+        self.entitlementsPath = entitlementsPath
+        self.iconPath = iconPath
+        self.resources = resources
+        self.extensions = extensions
+        self.skipLSP = skipLSP
+    }
 }
 
 @dynamicMemberLookup
@@ -87,6 +111,11 @@ public struct PackSchema: Sendable {
         let data = try await Data(reading: url)
         let base = try YAMLDecoder().decode(PackSchemaBase.self, from: data)
         try self.init(validating: base)
+    }
+
+    public func write(to url: URL) throws {
+        let yaml = try YAMLEncoder().encode(base)
+        try Data(yaml.utf8).write(to: url, options: .atomic)
     }
 
     public subscript<Subject>(dynamicMember keyPath: KeyPath<PackSchemaBase, Subject>) -> Subject {

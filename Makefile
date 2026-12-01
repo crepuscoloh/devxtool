@@ -45,6 +45,12 @@ endif
 # dev build for Linux
 linux:
 	swift build --product xtool $(ALL_SWIFTFLAGS)
+	swift build --product devxtool $(ALL_SWIFTFLAGS)
+
+.PHONY: ui
+# launch devxtool Studio graphical interface
+ui:
+	swift run devxtool ui
 
 .PHONY: linux-clean
 # clean build artifacts for Linux
