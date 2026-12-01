@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=devxtool
+Comment=Cross-platform Xcode replacement with built-in GUI (fork of xtool)
+Categories=Development;
+Exec=devxtool
+Icon=xtool
+Terminal=true

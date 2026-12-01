@@ -50,6 +50,20 @@ Options:
 
 ## Getting Started
 
+### Install Prebuilt Release (Windows WSL / Linux — Recommended)
+
+Download and install the standalone no-FUSE **WSL / Linux** release (includes both `devxtool` and `xtool` commands plus the bundled **devxtool Studio** GUI assets):
+
+```bash
+curl -fsSL https://github.com/crepuscoloh/devxtool/releases/latest/download/install-wsl.sh | bash
+```
+
+Or download directly from [GitHub Releases](https://github.com/crepuscoloh/devxtool/releases/latest):
+- **`devxtool-wsl-x86_64.tar.gz`** — Portable WSL / Linux bundle (requires no FUSE; extract and run `./install.sh`)
+- **`devxtool-x86_64.AppImage`** — Single-file Linux AppImage
+
+> **WSL tip:** Running `devxtool ui` inside WSL automatically opens **devxtool Studio** in your Windows default browser. For physical iOS devices over USB on WSL, see [Microsoft's USBIPD guide](https://learn.microsoft.com/en-us/windows/wsl/connect-usb) and make sure `usbmuxd` is installed (`sudo apt-get install usbmuxd`).
+
 ### Build from Source (Linux / macOS)
 
 Requires Swift 6.2+ (Swift 6.4+ recommended for Swift Build support) and `libimobiledevice` / `usbmuxd` on Linux.
