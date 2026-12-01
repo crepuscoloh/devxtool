@@ -14,16 +14,23 @@ public enum XTool {
 
 private struct XToolCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "xtool",
-        abstract: "Cross-platform Xcode replacement",
-        version: "xtool \(XTool.version)",
+        commandName: "devxtool",
+        abstract: "Cross-platform Xcode replacement with built-in GUI (enhanced fork of xtool)",
+        version: "devxtool \(XTool.version) (fork of xtool)",
         groupedSubcommands: [
+            CommandGroup(
+                name: "Interface",
+                subcommands: [
+                    UICommand.self,
+                ]
+            ),
             CommandGroup(
                 name: "Configuration",
                 subcommands: [
                     SetupCommand.self,
                     AuthCommand.self,
                     SDKCommand.self,
+                    DoctorCommand.self,
                 ]
             ),
             CommandGroup(
@@ -31,6 +38,8 @@ private struct XToolCommand: AsyncParsableCommand {
                 subcommands: [
                     NewCommand.self,
                     DevCommand.self,
+                    InspectCommand.self,
+                    CleanCommand.self,
                     DSCommand.self,
                 ]
             ),
@@ -38,11 +47,13 @@ private struct XToolCommand: AsyncParsableCommand {
                 name: "Device",
                 subcommands: [
                     DevicesCommand.self,
+                    DeviceInfoCommand.self,
+                    AppsCommand.self,
                     InstallCommand.self,
                     UninstallCommand.self,
                     LaunchCommand.self,
                 ]
-            )
+            ),
         ]
     )
 }
