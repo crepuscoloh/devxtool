@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="devxtool Studio — clean cross-platform graphical interface for building, inspecting, and deploying iOS apps (fork of xtool).">
+    <meta name="devxtool-token" content="__DEVXTOOL_TOKEN__">
+    <title>devxtool Studio</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <rect x="2" y="2" width="20" height="20" rx="5.5" fill="currentColor" opacity="0.12"/>
+                        <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="4.75" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M8.5 8.5L15.5 15.5M15.5 8.5L8.5 15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <span class="brand-title">devxtool</span>
+                    <span class="brand-sub">fork of xtool</span>
+                </div>
+            </div>
+
+            <nav class="nav-list" role="tablist" aria-orientation="vertical">
+                <button class="nav-item active" id="nav-overview" data-view="overview" role="tab" aria-selected="true">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="6" height="6" rx="1.5"/>
+                        <rect x="11" y="3" width="6" height="6" rx="1.5"/>
+                        <rect x="3" y="11" width="6" height="6" rx="1.5"/>
+                        <rect x="11" y="11" width="6" height="6" rx="1.5"/>
+                    </svg>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" id="nav-project" data-view="project" role="tab" aria-selected="false">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H8l1.6 1.8h5.9A1.5 1.5 0 0 1 17 8.3v6.2A1.5 1.5 0 0 1 15.5 16h-11A1.5 1.5 0 0 1 3 14.5v-8Z"/>
+                    </svg>
+                    <span>Project</span>
+                </button>
+                <button class="nav-item" id="nav-devices" data-view="devices" role="tab" aria-selected="false">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5.5" y="2.5" width="9" height="15" rx="2"/>
+                        <path d="M9 14.8h2"/>
+                    </svg>
+                    <span>Devices</span>
+                    <span class="nav-badge" id="nav-devices-count" hidden>0</span>
+                </button>
+                <button class="nav-item" id="nav-developer" data-view="developer" role="tab" aria-selected="false">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 2.8 16 5.4v4.3c0 3.7-2.5 6.4-6 7.5-3.5-1.1-6-3.8-6-7.5V5.4L10 2.8Z"/>
+                        <path d="m7.6 10.2 1.6 1.6 3.3-3.4"/>
+                    </svg>
+                    <span>Developer</span>
+                </button>
+                <button class="nav-item" id="nav-doctor" data-view="doctor" role="tab" aria-selected="false">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10h3l1.7-4.2 3 8.4L12.5 10H17"/>
+                    </svg>
+                    <span>Doctor</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="sidebar-action" id="btn-toggle-console" type="button">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="3.5" width="15" height="13" rx="2"/>
+                        <path d="m6 8.2 2.4 1.8L6 11.8M10.2 12h3.3"/>
+                    </svg>
+                    <span>Console</span>
+                    <span class="job-dot" id="console-running-dot" hidden aria-label="Task running"></span>
+                </button>
+                <button class="sidebar-action" id="btn-toggle-theme" type="button">
+                    <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="10" cy="10" r="3.5"/>
+                        <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7 14 6M6 14l-1.3 1.3"/>
+                    </svg>
+                    <span id="theme-label">Dark Mode</span>
+                </button>
+                <div class="version-meta" id="sidebar-version">devxtool</div>
+            </div>
+        </aside>
+
+        <div class="workspace-column">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn mobile-only" id="btn-menu" type="button" aria-label="Toggle Menu">
+                        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M3 6h14M3 10h14M3 14h14"/>
+                        </svg>
+                    </button>
+                    <h1 class="page-title" id="page-title">Overview</h1>
+                </div>
+                <div class="topbar-right">
+                    <button class="btn btn-secondary btn-sm" id="btn-new-project-top" type="button">New Project</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-refresh" type="button">Refresh</button>
+                </div>
+            </header>
+
+            <main class="content-area" id="main-content">
+                <!-- OVERVIEW VIEW -->
+                <section class="view active" id="view-overview">
+                    <div class="summary-strip">
+                        <div class="summary-card">
+                            <span class="summary-label">Workspace</span>
+                            <strong class="summary-value" id="ov-project-name">Loading...</strong>
+                            <span class="summary-meta mono" id="ov-project-path">—</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Darwin SDK</span>
+                            <strong class="summary-value" id="ov-sdk-status">Checking...</strong>
+                            <span class="summary-meta" id="ov-sdk-detail">—</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Apple Developer</span>
+                            <strong class="summary-value" id="ov-auth-status">Checking...</strong>
+                            <span class="summary-meta" id="ov-auth-detail">—</span>
+                        </div>
+                        <div class="summary-card">
+                            <span class="summary-label">Connected Devices</span>
+                            <strong class="summary-value" id="ov-devices-count">0</strong>
+                            <span class="summary-meta" id="ov-devices-detail">Ready</span>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2 class="panel-title">Quick Actions</h2>
+                                <p class="panel-subtitle">Common workflows for your iOS SwiftPM project.</p>
+                            </div>
+                        </div>
+                        <div class="action-grid">
+                            <button class="action-tile" id="qa-new-project" type="button">
+                                <span class="action-tile-title">Create New Project</span>
+                                <span class="action-tile-desc">Scaffold a SwiftUI iOS app from Basic, Tabs, or Navigation templates.</span>
+                            </button>
+                            <button class="action-tile" id="qa-build" type="button">
+                                <span class="action-tile-title">Build Current App</span>
+                                <span class="action-tile-desc">Compile the active workspace into an iOS .app bundle with SwiftPM.</span>
+                            </button>
+                            <button class="action-tile" id="qa-doctor" type="button">
+                                <span class="action-tile-title">Run Doctor Check</span>
+                                <span class="action-tile-desc">Verify Swift toolchain, Darwin SDK, Apple auth, and USBMux health.</span>
+                            </button>
+                            <button class="action-tile" id="qa-clean" type="button">
+                                <span class="action-tile-title">Clean Build Artifacts</span>
+                                <span class="action-tile-desc">Remove xtool/ and .build/ outputs to reclaim disk space safely.</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2 class="panel-title">Recent Activity</h2>
+                                <p class="panel-subtitle">Builds, deployments, and commands executed in this session.</p>
+                            </div>
+                            <button class="btn btn-ghost btn-sm" id="btn-open-console-from-ov" type="button">Open Console</button>
+                        </div>
+                        <div id="ov-recent-jobs" class="simple-list">
+                            <p class="empty-state">No tasks run yet.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PROJECT VIEW -->
+                <section class="view" id="view-project" hidden>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2 class="panel-title">Workspace Folder</h2>
+                                <p class="panel-subtitle">Select any SwiftPM iOS project folder to build, configure, or clean.</p>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="btn-browse-workspace" type="button">Browse...</button>
+                        </div>
+                        <form class="inline-form" id="form-select-workspace">
+                            <input type="text" class="input mono" id="input-workspace-path" placeholder="/path/to/MyApp" aria-label="Workspace directory path">
+                            <button class="btn btn-primary" type="submit">Open</button>
+                        </form>
+                        <div class="meta-pills" id="project-meta-pills"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2 class="panel-title">Build &amp; Deploy</h2>
+                                <p class="panel-subtitle">Compile, package, generate an Xcode project, or clean outputs.</p>
+                            </div>
+                        </div>
+                        <div class="build-controls">
+                            <div class="control-group">
+                                <span class="field-label">Configuration</span>
+                                <div class="segmented" role="group" aria-label="Build Configuration">
+                                    <button type="button" class="seg-btn active" data-config="debug">Debug</button>
+                                    <button type="button" class="seg-btn" data-config="release">Release</button>
+                                </div>
+                            </div>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="chk-build-ipa">
+                                <span>Package as .ipa</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="chk-build-sign">
+                                <span>Codesign</span>
+                            </label>
+                            <label class="checkbox-label" id="wrap-build-sim" hidden>
+                                <input type="checkbox" id="chk-build-sim">
+                                <span>iOS Simulator</span>
+                            </label>
+                        </div>
+                        <div class="button-row">
+                            <button class="btn btn-primary" id="btn-project-build" type="button">Build</button>
+                            <button class="btn btn-secondary" id="btn-project-run" type="button">Build &amp; Run on Device</button>
+                            <button class="btn btn-secondary" id="btn-project-xcode" type="button">Generate Xcode Project</button>
+                            <button class="btn btn-ghost" id="btn-project-clean" type="button">Clean</button>
+                        </div>
+                    </div>
+
+                    <div class="two-col">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2 class="panel-title">xtool.yml Configuration</h2>
+                                    <p class="panel-subtitle">Validated and written atomically to your project.</p>
+                                </div>
+                            </div>
+                            <div class="notice notice-error" id="project-config-error" hidden></div>
+                            <form id="form-project-config" class="stack-form">
+                                <div class="field">
+                                    <label class="field-label" for="cfg-bundle-id">Bundle ID</label>
+                                    <input class="input mono" id="cfg-bundle-id" type="text" placeholder="com.example.MyApp">
+                                </div>
+                                <div class="field">
+                                    <label class="field-label" for="cfg-org-id">Organization ID (optional if Bundle ID set)</label>
+                                    <input class="input mono" id="cfg-org-id" type="text" placeholder="com.example">
+                                </div>
+                                <div class="field-row">
+                                    <div class="field">
+                                        <label class="field-label" for="cfg-product">Product Name</label>
+                                        <input class="input" id="cfg-product" type="text" placeholder="Auto-detected">
+                                    </div>
+                                    <div class="field">
+                                        <label class="field-label" for="cfg-icon">App Icon (.png)</label>
+                                        <input class="input mono" id="cfg-icon" type="text" placeholder="icon.png">
+                                    </div>
+                                </div>
+                                <div class="field-row">
+                                    <div class="field">
+                                        <label class="field-label" for="cfg-info">Custom Info.plist</label>
+                                        <input class="input mono" id="cfg-info" type="text" placeholder="Info.plist">
+                                    </div>
+                                    <div class="field">
+                                        <label class="field-label" for="cfg-entitlements">Entitlements</label>
+                                        <input class="input mono" id="cfg-entitlements" type="text" placeholder="App.entitlements">
+                                    </div>
+                                </div>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="cfg-skip-lsp">
+                                    <span>Skip automatic LSP / BSP configuration</span>
+                                </label>
+                                <div class="button-row">
+                                    <button class="btn btn-primary btn-sm" type="submit">Save xtool.yml</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2 class="panel-title">Built Artifacts &amp; Bundle Inspector</h2>
+                                    <p class="panel-subtitle">Inspect any built .app or .ipa metadata and provisioning profile.</p>
+                                </div>
+                            </div>
+                            <div id="project-artifacts" class="simple-list">
+                                <p class="empty-state">No built artifacts found in xtool/ yet.</p>
+                            </div>
+                            <div class="divider"></div>
+                            <form class="inline-form" id="form-inspect-bundle">
+                                <input class="input mono" id="input-inspect-path" type="text" placeholder="/path/to/MyApp.app or MyApp.ipa">
+                                <button class="btn btn-secondary btn-sm" type="submit">Inspect</button>
+                            </form>
+                            <div id="inspect-result" class="inspect-card" hidden></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DEVICES VIEW -->
+                <section class="view" id="view-devices" hidden>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2 class="panel-title">Connected iOS Devices</h2>
+                                <p class="panel-subtitle">Detected via USB or local Wi-Fi through USBMux.</p>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="btn-refresh-devices" type="button">Scan Devices</button>
+                        </div>
+                        <div id="devices-list" class="device-grid">
+                            <p class="empty-state">No devices detected. Connect an iPhone or iPad via USB or Wi-Fi.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel" id="device-detail-panel" hidden>
+                        <div class="panel-header">
+                            <div>
+                                <h2 class="panel-title" id="dev-detail-name">Device Details</h2>
+                                <p class="panel-subtitle mono" id="dev-detail-udid">—</p>
+                            </div>
+                        </div>
+                        <div class="kv-grid" id="dev-detail-grid"></div>
+
+                        <div class="divider"></div>
+
+                        <div class="panel-subheader">
+                            <h3>Install App or IPA</h3>
+                        </div>
+                        <form class="inline-form" id="form-install-ipa">
+                            <input class="input mono" id="input-install-path" type="text" placeholder="/path/to/App.ipa or App.app">
+                            <button class="btn btn-primary btn-sm" type="submit">Install</button>
+                        </form>
+
+                        <div class="divider"></div>
+
+                        <div class="panel-subheader">
+                            <h3>Installed Apps</h3>
+                            <div class="inline-controls">
+                                <select class="select" id="select-app-type" aria-label="Application type">
+                                    <option value="user" selected>User Apps</option>
+                                    <option value="system">System Apps</option>
+                                    <option value="all">All Apps</option>
+                                </select>
+                                <input class="input input-sm" id="input-app-filter" type="search" placeholder="Filter apps...">
+                                <button class="btn btn-secondary btn-sm" id="btn-load-apps" type="button">Load Apps</button>
+                            </div>
+                        </div>
+                        <div id="device-apps-list" class="simple-list">
+                            <p class="empty-state">Select "Load Apps" to browse applications on this device.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DEVELOPER SERVICES VIEW -->
+                <section class="view" id="view-developer" hidden>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2 class="panel-title">Apple Developer Account</h2>
+                                <p class="panel-subtitle" id="ds-auth-summary">Checking authentication status...</p>
+                            </div>
+                            <div class="button-row compact">
+                                <button class="btn btn-secondary btn-sm" id="btn-copy-login-cmd" type="button">Copy Login Command</button>
+                                <button class="btn btn-danger-subtle btn-sm" id="btn-auth-logout" type="button" hidden>Log Out</button>
+                            </div>
+                        </div>
+                        <div class="notice" id="ds-login-hint" hidden>
+                            <span>Interactive Apple ID / 2FA login runs in your terminal:</span>
+                            <code class="mono">devxtool auth login</code>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="segmented" id="ds-tabs" role="tablist">
+                                <button type="button" class="seg-btn active" data-ds="teams">Teams</button>
+                                <button type="button" class="seg-btn" data-ds="certificates">Certificates</button>
+                                <button type="button" class="seg-btn" data-ds="identifiers">Bundle IDs</button>
+                                <button type="button" class="seg-btn" data-ds="devices">Devices</button>
+                                <button type="button" class="seg-btn" data-ds="profiles">Profiles</button>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="btn-ds-refresh" type="button">Fetch</button>
+                        </div>
+                        <div id="ds-items-list" class="simple-list">
+                            <p class="empty-state">Choose a category and click Fetch to query Apple Developer Services.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DOCTOR VIEW -->
+                <section class="view" id="view-doctor" hidden>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h2 class="panel-title">Environment Health</h2>
+                                <p class="panel-subtitle" id="doctor-subtitle">Verify your toolchain, Darwin SDK, Apple auth, and workspace.</p>
+                            </div>
+                            <div class="button-row compact">
+                                <button class="btn btn-secondary btn-sm" id="btn-clean-cache" type="button">Clean Cache</button>
+                                <button class="btn btn-primary btn-sm" id="btn-run-doctor" type="button">Re-run Checks</button>
+                            </div>
+                        </div>
+                        <div id="doctor-checks-list" class="check-list">
+                            <p class="empty-state">Running diagnostics...</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- COLLAPSIBLE CONSOLE DRAWER -->
+            <section class="console-drawer" id="console-drawer" hidden aria-label="Task Console">
+                <div class="console-header">
+                    <div class="console-tabs" id="console-job-tabs"></div>
+                    <div class="console-actions">
+                        <button class="btn btn-danger-subtle btn-xs" id="btn-cancel-job" type="button" hidden>Cancel Job</button>
+                        <button class="btn btn-ghost btn-xs" id="btn-copy-logs" type="button">Copy</button>
+                        <button class="btn btn-ghost btn-xs" id="btn-close-console" type="button">Hide</button>
+                    </div>
+                </div>
+                <pre class="console-body mono" id="console-output">Ready.</pre>
+            </section>
+        </div>
+    </div>
+
+    <!-- NEW PROJECT MODAL -->
+    <div class="modal-backdrop" id="modal-new-project" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
+            <div class="modal-header">
+                <h2 id="modal-new-title">Create New iOS Project</h2>
+                <button class="icon-btn" data-close-modal="modal-new-project" type="button" aria-label="Close">&times;</button>
+            </div>
+            <form id="form-new-project" class="stack-form">
+                <div class="field">
+                    <label class="field-label" for="new-proj-name">Project Name</label>
+                    <input class="input" id="new-proj-name" type="text" placeholder="MyApp" required pattern="[A-Za-z_][A-Za-z0-9_-]*">
+                </div>
+                <div class="field">
+                    <label class="field-label">Starter Template</label>
+                    <div class="template-grid" id="new-proj-templates">
+                        <label class="template-card active">
+                            <input type="radio" name="template" value="basic" checked>
+                            <strong>Basic</strong>
+                            <span>Minimal SwiftUI view</span>
+                        </label>
+                        <label class="template-card">
+                            <input type="radio" name="template" value="tabs">
+                            <strong>Tabs</strong>
+                            <span>Home, Explore, Settings</span>
+                        </label>
+                        <label class="template-card">
+                            <input type="radio" name="template" value="navigation">
+                            <strong>Navigation</strong>
+                            <span>Master-detail stack</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label class="field-label" for="new-proj-org">Organization ID</label>
+                        <input class="input mono" id="new-proj-org" type="text" value="com.example">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="new-proj-bundle">Bundle ID (optional)</label>
+                        <input class="input mono" id="new-proj-bundle" type="text" placeholder="com.example.MyApp">
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="new-proj-parent">Parent Directory</label>
+                    <input class="input mono" id="new-proj-parent" type="text" placeholder="Current workspace">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-close-modal="modal-new-project" type="button">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOLDER BROWSER MODAL -->
+    <div class="modal-backdrop" id="modal-browse" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-browse-title">
+            <div class="modal-header">
+                <h2 id="modal-browse-title">Choose Workspace Folder</h2>
+                <button class="icon-btn" data-close-modal="modal-browse" type="button" aria-label="Close">&times;</button>
+            </div>
+            <div class="browse-bar">
+                <button class="btn btn-secondary btn-xs" id="btn-browse-up" type="button">Up</button>
+                <span class="browse-path mono" id="browse-current-path">/</span>
+            </div>
+            <div class="browse-list" id="browse-entries"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-close-modal="modal-browse" type="button">Cancel</button>
+                <button class="btn btn-primary" id="btn-browse-select" type="button">Use This Folder</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+    <script src="/app.js"></script>
+</body>
+</html>

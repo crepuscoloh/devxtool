@@ -1,9 +1,9 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=xtool
-Categories=Development;
-Exec=xtool
+Name=devxtool
+Comment=Cross-platform Xcode replacement with built-in GUI (fork of xtool)
+Categories=Development;IDE;
+Exec=xtool ui
 Icon=xtool
-# TODO: remove
-Terminal=true
+Terminal=false
